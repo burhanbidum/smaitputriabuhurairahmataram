@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Biodata - SMA IT Putri Abuhurairah Mataram</title>
+    <style>
+        :root {
+            --primary-color: #059669; /* Emerald Green */
+            --secondary-color: #047857;
+            --accent-color: #fbbf24;
+            --danger-color: #dc2626;
+            --text-color: #1f2937;
+            --bg-color: #f3f4f6;
+            --border-color: #d1d5db;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        /* Container Utama */
+        .container {
+            max-width: 1500px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            position: relative;
+            min-height: 600px;
+            border-top: 5px solid var(--primary-color);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Toolbar & Menu Lihat Data */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #f0fdf4; /* Light green bg for toolbar */
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #bbf7d0;
+        }
+
+        .search-box {
+            flex-grow: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.95rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        button:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-primary:hover { background-color: var(--secondary-color); }
+        .btn-secondary { background-color: white; border: 1px solid var(--border-color); color: var(--text-color); }
+        .btn-secondary:hover { background-color: #f3f4f6; }
+        .btn-danger { background-color: var(--danger-color); color: white; }
+        .btn-edit { background-color: var(--accent-color); color: #78350f; margin-right: 5px; }
+        .btn-print { background-color: #374151; color: white; }
+
+        /* Tabel */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #ecfdf5;
+            color: var(--secondary-color);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        tr:hover { background-color: #f9fafb; }
+
+        /* Thumbnail Grid */
+        .thumbnail-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+        .file-thumb {
+            width: 40px; height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .file-thumb:hover { transform: scale(1.2); border-color: var(--primary-color); }
+        .file-thumb.is-pdf {
+            background: #fee2e2; color: #dc2626;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: bold;
+        }
+
+        /* Modal / Pop-up */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px); align-items: center; justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff; padding: 25px; border-radius: 12px;
+            width: 95%; max-width: 650px; max-height: 95vh; overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3); position: relative;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        .close-modal {
+            position: absolute; top: 15px; right: 20px; color: #9ca3af;
+            font-size: 28px; font-weight: bold; cursor: pointer; z-index: 10;
+        }
+        .close-modal:hover { color: var(--danger-color); }
+
+        /* Form Styles */
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: flex; gap: 20px; margin-bottom: 15px; }
+        .col { flex: 1; }
+
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: #374151; }
+
+        input[type="text"], input[type="date"], select, input[type="number"] {
+            width: 100%; padding: 10px; border: 1px solid var(--border-color);
+            border-radius: 6px; font-size: 0.95rem; background: #fff;
+        }
+        input:focus, select:focus { outline: 2px solid var(--primary-color); border-color: transparent; }
+
+        /* Upload Area */
+        .upload-section {
+            border: 2px dashed var(--border-color); padding: 20px; border-radius: 8px;
+            margin-top: 10px; background-color: #fafafa;
+        }
+        .upload-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 15px; }
+        .upload-item { background: white; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; text-align: center; }
+        .upload-item input[type="file"] { display: none; }
+        .upload-label {
+            display: block; cursor: pointer; padding: 6px; background: var(--primary-color);
+            color: white; border-radius: 4px; font-size: 0.8rem; margin-bottom: 8px; font-weight: 600;
+        }
+        .upload-label:hover { background-color: var(--secondary-color); }
+        .file-preview { width: 100%; height: 90px; object-fit: cover; display: none; border-radius: 4px; border: 1px solid #ddd; }
+        .file-name { font-size: 0.7rem; color: #6b7280; word-wrap: break-word; margin-top: 5px; display: block; height: 30px; overflow: hidden; }
+
+        /* Print Header/Footer */
+        .print-header, .print-footer { display: none; }
+        .kop-image { max-height: 90px; margin-bottom: 10px; }
+
+        /* Modal Preview Content */
+        .img-preview-modal { max-width: 100%; max-height: 85vh; border: 8px solid white; border-radius: 4px; box-shadow: 0 0 30px rgba(0,0,0,0.5); }
+        .pdf-preview-frame { width: 90vw; height: 85vh; background: white; border: none; }
+
+        /* Toast */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #333; color: #fff;
+            text-align: center; border-radius: 6px; padding: 16px; position: fixed;
+            z-index: 2000; left: 50%; bottom: 30px; transform: translateX(-50%);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+
+        /* PRINT STYLES - LANDSCAPE */
+        @media print {
+            @page { size: A4 landscape; margin: 1cm; }
+            body { background: white; padding: 0; -webkit-print-color-adjust: exact; }
+            .container { box-shadow: none; width: 100%; max-width: 100%; padding: 0; margin: 0; min-height: auto; border: none; }
+            
+            .print-header { display: block; text-align: center; margin-bottom: 20px; border-bottom: 3px double black; padding-bottom: 10px; }
+            .print-footer { display: block; position: fixed; bottom: 0; left: 0; width: 100%; text-align: center; font-size: 10pt; padding: 10px 0; border-top: 1px solid #ccc; }
+            
+            .toolbar, .no-print, .close-modal, .modal, .btn-edit, .btn-danger, .upload-label { display: none !important; }
+            h3.screen-only { display: none; }
+            
+            .table-responsive { overflow: visible; border: none; }
+            table { width: 100%; border: 1px solid black; font-size: 11px; }
+            th, td { border: 1px solid black; padding: 5px; vertical-align: middle; }
+            th { background-color: #eee !important; -webkit-print-color-adjust: exact; }
+            .file-thumb { border: 1px solid #ccc; width: 30px; height: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Layar -->
+    <header class="no-print">
+        <h1>SMA IT Putri Abuhurairah Mataram</h1>
+        <p style="color: #6b7280;">Sistem Informasi Manajemen Biodata Siswi</p>
+    </header>
+
+    <!-- Header Cetak (Kop Surat) -->
+    <div class="print-header">
+        <img src="headerkop/kop.bmp" alt="Kop Surat Sekolah" class="kop-image" onerror="this.style.display='none'">
+        <h2 style="font-size: 16pt; margin: 5px 0;">BIODATA PESERTA DIDIK</h2>
+        <h3 style="font-size: 14pt; font-weight: normal;">Tahun Pelajaran 2025/2026</h3>
+    </div>
+
+    <div class="container">
+        <!-- Toolbar & Menu Lihat Data -->
+        <div class="toolbar no-print">
+            <!-- Menu Lihat Data (Search) -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Cari Nama / Kode Pendaftaran..." onkeyup="filterTable()">
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-primary" onclick="openModal()">+ Entri Baru</button>
+                <button class="btn-secondary" onclick="exportData()">Backup JSON</button>
+                <button class="btn-secondary" onclick="document.getElementById('importFile').click()">Restore JSON</button>
+                <input type="file" id="importFile" style="display: none;" accept=".json" onchange="importData(this)">
+                <button class="btn-print" onclick="window.print()">Cetak</button>
+            </div>
+        </div>
+
+        <!-- Tabel Data -->
+        <div class="table-responsive">
+            <h3 class="screen-only no-print" style="margin-bottom: 15px; color: var(--secondary-color);">Data Tersimpan</h3>
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th width="5%">No</th>
+                        <th width="25%">Nama Lengkap</th>
+                        <th width="15%">Kode Pendaftaran</th>
+                        <th width="20%">TTL</th>
+                        <th width="15%">Tahun Pelajaran</th>
+                        <th width="15%">Kelengkapan</th>
+                        <th width="5%" class="no-print">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data JS -->
+                </tbody>
+            </table>
+            <p id="emptyMessage" class="no-print" style="text-align: center; margin-top: 30px; color: #9ca3af; font-style: italic;">Belum ada data siswa.</p>
+        </div>
+
+        <!-- Footer Cetak -->
+        <div class="signature-wrapper clearfix" style="margin-top: 50px; text-align: right;">
+            <div class="signature-block" style="display: inline-block; text-align: center; width: 250px;">
+                <p>Mataram, <span id="currentDate"></span></p>
+                <p style="font-weight: normal;">Kepala Sekolah,</p>
+                <div style="height: 80px;"></div>
+                <p style="font-weight: bold; text-decoration: underline;">Gunawan Trianto, M.Pd.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="print-footer">
+        Dokumen Resmi - SMA IT Putri Abuhurairah Mataram
+    </div>
+
+    <!-- Modal Form Input/Edit -->
+    <div id="dataModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" style="margin-bottom: 20px; color: var(--primary-color);">Form Biodata Siswa</h2>
+            <form id="biodataForm" onsubmit="saveData(event)">
+                <input type="hidden" id="editIndex" value="-1">
+                <!-- No Otomatis (Hidden) -->
+                <input type="hidden" id="no" value="">
+                
+                <div class="form-row">
+                    <div class="col" style="flex: 0.3;">
+                        <div class="form-group">
+                            <label>No. Urut</label>
+                            <input type="text" id="displayNo" disabled style="background: #e5e7eb; cursor: not-allowed;">
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="kodePendaftaran">Kode Pendaftaran</label>
+                            <input type="text" id="kodePendaftaran" required placeholder="Contoh: PD-2024-001">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="nama">NAMA LENGKAP</label>
+                    <input type="text" id="nama" required placeholder="Nama Lengkap Siswa">
+                </div>
+
+                <div class="form-row">
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="tempatLahir">Tempat Lahir</label>
+                            <input type="text" id="tempatLahir" required>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="form-group">
+                            <label for="tanggalLahir">Tanggal Lahir</label>
+                            <input type="date" id="tanggalLahir" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tahunPelajaran">Tahun Pelajaran</label>
+                    <select id="tahunPelajaran" required>
+                        <option value="">-- Pilih Tahun --</option>
+                        <option value="2024/2025">2024/2025</option>
+                        <option value="2025/2026">2025/2026</option>
+                        <option value="2026/2027">2026/2027</option>
+                        <option value="2027/2028">2027/2028</option>
+                        <option value="2028/2029">2028/2029</option>
+                    </select>
+                </div>
+
+                <div class="upload-section">
+                    <h3 style="margin-bottom: 15px; font-size: 1rem; color: var(--secondary-color);">Upload Berkas</h3>
+                    <div class="upload-grid">
+                        <!-- File Inputs -->
+                        <div class="upload-item">
+                            <label class="upload-label" for="fileFormulir">Formulir</label>
+                            <input type="file" id="fileFormulir" accept=".pdf,image/*" onchange="previewFile(this, 'prevFormulir', 'nameFormulir')">
+                            <img id="prevFormulir" class="file-preview">
+                            <span id="nameFormulir" class="file-name"></span>
+                        </div>
+                        <div class="upload-item">
+                            <label class="upload-label" for="fileKK">Kartu Keluarga</label>
+                            <input type="file" id="fileKK" accept=".pdf,image/*" onchange="previewFile(this, 'prevKK', 'nameKK')">
+                            <img id="prevKK" class="file-preview">
+                            <span id="nameKK" class="file-name"></span>
+                        </div>
+                        <div class="upload-item">
+                            <label class="upload-label" for="fileKTP">KTP</label>
+                            <input type="file" id="fileKTP" accept=".pdf,image/*" onchange="previewFile(this, 'prevKTP', 'nameKTP')">
+                            <img id="prevKTP" class="file-preview">
+                            <span id="nameKTP" class="file-name"></span>
+                        </div>
+                        <div class="upload-item">
+                            <label class="upload-label" for="fileIjazah">Ijazah</label>
+                            <input type="file" id="fileIjazah" accept=".pdf,image/*" onchange="previewFile(this, 'prevIjazah', 'nameIjazah')">
+                            <img id="prevIjazah" class="file-preview">
+                            <span id="nameIjazah" class="file-name"></span>
+                        </div>
+                        <div class="upload-item">
+                            <label class="upload-label" for="fileTranskrip">Transkrip</label>
+                            <input type="file" id="fileTranskrip" accept=".pdf,image/*" onchange="previewFile(this, 'prevTranskrip', 'nameTranskrip')">
+                            <img id="prevTranskrip" class="file-preview">
+                            <span id="nameTranskrip" class="file-name"></span>
+                        </div>
+                        <div class="upload-item">
+                            <label class="upload-label" for="filePhoto">Pas Photo</label>
+                            <input type="file" id="filePhoto" accept="image/*" onchange="previewFile(this, 'prevPhoto', 'namePhoto')">
+                            <img id="prevPhoto" class="file-preview">
+                            <span id="namePhoto" class="file-name"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 25px; text-align: right;" class="no-print">
+                    <button type="button" class="btn-danger" onclick="closeModal()">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal View File -->
+    <div id="fileModal" class="modal" onclick="closeFileModal()">
+        <div class="modal-content" style="text-align: center; background: transparent; box-shadow: none;">
+            <span class="close-modal" style="color: white; right: -40px; top: 0; font-size: 40px; text-shadow: 0 0 5px black;" onclick="closeFileModal()">&times;</span>
+            <img id="fullImagePreview" class="img-preview-modal" src="" alt="Preview">
+            <iframe id="pdfPreview" class="pdf-preview-frame" style="display: none;"></iframe>
+            <div id="fileInfo" style="color: white; margin-top: 10px; background: rgba(0,0,0,0.7); display: inline-block; padding: 8px 20px; border-radius: 20px; font-weight: bold;"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast">Pesan Notifikasi</div>
+
+    <script>
+        // Inisialisasi Data
+        let biodataList = JSON.parse(localStorage.getItem('biodataList_SMAIT')) || [];
+
+        // Set Tanggal Sekarang
+        const today = new Date();
+        const optionsDate = { day: 'numeric', month: 'long', year: 'numeric' };
+        document.getElementById('currentDate').textContent = today.toLocaleDateString('id-ID', optionsDate);
+
+        // --- FUNGSI UTAMA RENDER TABEL ---
+        function renderTable(dataToRender = biodataList) {
+            const tbody = document.querySelector('#dataTable tbody');
+            const emptyMsg = document.getElementById('emptyMessage');
+            tbody.innerHTML = '';
+
+            if (dataToRender.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                emptyMsg.style.display = 'none';
+                // Sort berdasarkan No
+                dataToRender.sort((a, b) => parseInt(a.no) - parseInt(b.no));
+
+                dataToRender.forEach((item) => {
+                    const tr = document.createElement('tr');
+                    
+                    // Generate Thumbnails
+                    let fileThumbnails = '';
+                    const categories = [
+                        { key: 'formulir', label: 'Form' },
+                        { key: 'kk', label: 'KK' },
+                        { key: 'ktp', label: 'KTP' },
+                        { key: 'ijazah', label: 'Ijazah' },
+                        { key: 'transkrip', label: 'Transkrip' },
+                        { key: 'photo', label: 'Photo' }
+                    ];
+
+                    categories.forEach(cat => {
+                        if (item.files[cat.key]) {
+                            if (item.files[cat.key].type === 'application/pdf') {
+                                const pdfIcon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTE0IDJINmEyIDIgMCAwIDAtMiAydjE2YTIgMiAwIDAgMCAyIDJoMTJhMiAyIDAgMCAwIDItMlY4eiIvPTxwb2x5bGluZSBwb2ludHM9IjE0IDIgMTQgOCAyMCA4Ii8+PHBhdGggZD0iTTE2IDEzSDhNiAxN0g4bTggM0g4Ii8+PC9zdmc+';
+                                fileThumbnails += `<img src="${pdfIcon}" class="file-thumb is-pdf" onclick="viewFile('${item.no}', '${cat.key}')" title="${cat.label} (PDF)">`;
+                            } else {
+                                fileThumbnails += `<img src="${item.files[cat.key].data}" class="file-thumb" onclick="viewFile('${item.no}', '${cat.key}')" title="${cat.label}">`;
+                            }
+                        }
+                    });
+
+                    // Format TTL
+                    const ttl = `${item.tempatLahir}, ${formatDate(item.tanggalLahir)}`;
+
+                    tr.innerHTML = `
+                        <td>${item.no}</td>
+                        <td><strong>${item.nama}</strong></td>
+                        <td>${item.kodePendaftaran}</td>
+                        <td>${ttl}</td>
+                        <td>${item.tahunPelajaran}</td>
+                        <td>
+                            <div class="thumbnail-grid">
+                                ${fileThumbnails || '<span style="color:#ccc; font-size:0.8rem; padding:5px;">Kosong</span>'}
+                            </div>
+                        </td>
+                        <td class="no-print">
+                            <button class="btn-edit" onclick="editData('${item.no}')">Edit</button>
+                            <button class="btn-danger" style="padding: 5px 10px;" onclick="deleteData('${item.no}')">Hapus</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // --- MENU LIHAT DATA (FILTER) ---
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toUpperCase();
+            
+            const filteredData = biodataList.filter(item => {
+                const textToSearch = (item.nama + " " + item.kodePendaftaran + " " + item.no).toUpperCase();
+                return textToSearch.includes(filter);
+            });
+
+            renderTable(filteredData);
+        }
+
+        // --- MANAJEMEN MODAL & NO OTOMATIS ---
+        function openModal(isEdit = false) {
+            document.getElementById('dataModal').style.display = 'flex';
+            document.getElementById('modalTitle').innerText = isEdit ? 'Edit Biodata Siswa' : 'Entri Biodata Baru';
+            
+            if (!isEdit) {
+                resetForm();
+                // Hitung No Otomatis
+                let maxNo = 0;
+                biodataList.forEach(b => {
+                    const n = parseInt(b.no);
+                    if (!isNaN(n) && n > maxNo) maxNo = n;
+                });
+                const nextNo = maxNo + 1;
+                document.getElementById('no').value = nextNo;
+                document.getElementById('displayNo').value = nextNo;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('dataModal').style.display = 'none';
+        }
+
+        function resetForm() {
+            document.getElementById('biodataForm').reset();
+            document.getElementById('editIndex').value = "-1";
+            document.querySelectorAll('.file-preview').forEach(img => img.style.display = 'none');
+            document.querySelectorAll('.file-name').forEach(span => span.textContent = '');
+            document.getElementById('displayNo').value = '';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+
+        // --- HANDLE FILE ---
+        function previewFile(input, imgId, nameId) {
+            const file = input.files[0];
+            const previewImg = document.getElementById(imgId);
+            const nameP = document.getElementById(nameId);
+
+            if (file) {
+                nameP.textContent = file.name;
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        input.dataset.base64 = e.target.result; 
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    previewImg.style.display = 'none'; 
+                    input.dataset.base64 = "PDF_PLACEHOLDER"; 
+                }
+            } else {
+                nameP.textContent = '';
+                previewImg.style.display = 'none';
+                delete input.dataset.base64;
+            }
+        }
+
+        // --- SIMPAN DATA ---
+        function saveData(e) {
+            e.preventDefault();
+            
+            const index = parseInt(document.getElementById('editIndex').value);
+            // Gunakan value hidden no, bukan display
+            const no = document.getElementById('no').value; 
+            const kodePendaftaran = document.getElementById('kodePendaftaran').value;
+            const nama = document.getElementById('nama').value;
+            const tempatLahir = document.getElementById('tempatLahir').value;
+            const tanggalLahir = document.getElementById('tanggalLahir').value;
+            const tahunPelajaran = document.getElementById('tahunPelajaran').value;
+
+            const getFileData = (id, key) => {
+                const input = document.getElementById(id);
+                if (input.files && input.files[0] && input.dataset.base64 && input.dataset.base64 !== "PDF_PLACEHOLDER") {
+                    return { name: input.files[0].name, type: input.files[0].type, data: input.dataset.base64 };
+                } else if (input.files && input.files[0] && input.files[0].type === 'application/pdf') {
+                    return new Promise((resolve) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve({ name: input.files[0].name, type: input.files[0].type, data: reader.result });
+                        reader.readAsDataURL(input.files[0]);
+                    });
+                }
+                if (index !== -1) {
+                    const oldData = biodataList[index];
+                    if(oldData && oldData.files[key]) return oldData.files[key];
+                }
+                return null;
+            };
+
+            const processFiles = async () => {
+                const files = {
+                    formulir: await getFileData('fileFormulir', 'formulir'),
+                    kk: await getFileData('fileKK', 'kk'),
+                    ktp: await getFileData('fileKTP', 'ktp'),
+                    ijazah: await getFileData('fileIjazah', 'ijazah'),
+                    transkrip: await getFileData('fileTranskrip', 'transkrip'),
+                    photo: await getFileData('filePhoto', 'photo')
+                };
+
+                const data = { no, kodePendaftaran, nama, tempatLahir, tanggalLahir, tahunPelajaran, files };
+
+                try {
+                    if (index === -1) {
+                        // Cek duplikasi Kode Pendaftaran, No bebas (karena auto)
+                        if (biodataList.some(b => b.kodePendaftaran === kodePendaftaran)) {
+                            showToast("Kode Pendaftaran sudah ada!");
+                            return;
+                        }
+                        biodataList.push(data);
+                        showToast("Data berhasil disimpan");
+                    } else {
+                        biodataList[index] = data;
+                        showToast("Data berhasil diperbarui");
+                    }
+                    
+                    saveToLocal();
+                    filterTable(); // Re-render with filter active
+                    closeModal();
+                } catch (err) {
+                    showToast("Gagal menyimpan. File terlalu besar?");
+                }
+            };
+
+            processFiles();
+        }
+
+        // --- EDIT DATA ---
+        function editData(no) {
+            const index = biodataList.findIndex(b => b.no == no);
+            if (index === -1) return;
+            const item = biodataList[index];
+
+            document.getElementById('editIndex').value = index;
+            document.getElementById('no').value = item.no;
+            document.getElementById('displayNo').value = item.no; // Tampilkan no yang diedit
+            document.getElementById('kodePendaftaran').value = item.kodePendaftaran;
+            document.getElementById('nama').value = item.nama;
+            document.getElementById('tempatLahir').value = item.tempatLahir;
+            document.getElementById('tanggalLahir').value = item.tanggalLahir;
+            document.getElementById('tahunPelajaran').value = item.tahunPelajaran;
+
+            // Load Preview
+            const setPreview = (fileKey, fileId, imgId, nameId) => {
+                const file = item.files[fileKey];
+                if (file) {
+                    document.getElementById(nameId).textContent = file.name + " (Tersimpan)";
+                    const input = document.getElementById(fileId);
+                    input.dataset.base64 = file.data; 
+                    if (file.type.startsWith('image/')) {
+                        const img = document.getElementById(imgId);
+                        img.src = file.data;
+                        img.style.display = 'block';
+                    } else {
+                        document.getElementById(imgId).style.display = 'none';
+                    }
+                }
+            };
+
+            setPreview('formulir', 'fileFormulir', 'prevFormulir', 'nameFormulir');
+            setPreview('kk', 'fileKK', 'prevKK', 'nameKK');
+            setPreview('ktp', 'fileKTP', 'prevKTP', 'nameKTP');
+            setPreview('ijazah', 'fileIjazah', 'prevIjazah', 'nameIjazah');
+            setPreview('transkrip', 'fileTranskrip', 'prevTranskrip', 'nameTranskrip');
+            setPreview('photo', 'filePhoto', 'prevPhoto', 'namePhoto');
+
+            openModal(true);
+        }
+
+        // --- HAPUS DATA ---
+        function deleteData(no) {
+            if (confirm('Yakin ingin menghapus data ini?')) {
+                biodataList = biodataList.filter(b => b.no != no);
+                saveToLocal();
+                filterTable();
+                showToast("Data dihapus");
+            }
+        }
+
+        // --- STORAGE ---
+        function saveToLocal() {
+            try {
+                localStorage.setItem('biodataList_SMAIT', JSON.stringify(biodataList));
+            } catch (e) {
+                alert("Memori Penuh! Silakan hapus data atau Backup.");
+            }
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(biodataList));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "Data_SMAIT_" + new Date().toISOString().slice(0,10) + ".json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (Array.isArray(importedData)) {
+                        biodataList = importedData;
+                        saveToLocal();
+                        filterTable();
+                        showToast("Data Berhasil Direstore!");
+                    } else { alert("Format File Salah."); }
+                } catch(err) { alert("File JSON Rusak."); }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- VIEW FILE ---
+        function viewFile(no, fileKey) {
+            const item = biodataList.find(b => b.no == no);
+            if (!item || !item.files[fileKey]) return;
+            const file = item.files[fileKey];
+            const modal = document.getElementById('fileModal');
+            const imgPreview = document.getElementById('fullImagePreview');
+            const pdfPreview = document.getElementById('pdfPreview');
+            const fileInfo = document.getElementById('fileInfo');
+
+            fileInfo.textContent = file.name;
+            if (file.type === 'application/pdf') {
+                imgPreview.style.display = 'none';
+                pdfPreview.style.display = 'block';
+                pdfPreview.src = file.data;
+            } else {
+                pdfPreview.style.display = 'none';
+                imgPreview.style.display = 'block';
+                imgPreview.src = file.data;
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeFileModal() {
+            document.getElementById('fileModal').style.display = 'none';
+            document.getElementById('pdfPreview').src = ''; 
+        }
+
+        // --- HELPERS ---
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('id-ID', options);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.textContent = message;
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // Load Awal
+        renderTable();
+    </script>
+</body>
+</html>
